@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pretext-storybook — Stress-Test UI Components</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161b22;
+      --surface2: #1e242d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-dim: #1f3a5f;
+      --pass: #3fb950;
+      --pass-bg: #0d2818;
+      --fail: #f85149;
+      --fail-bg: #2d1117;
+      --warn: #d29922;
+      --warn-bg: #271d07;
+      --tag-bg: #21262d;
+      --radius: 8px;
+      --mono: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    header .badge {
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      font-family: var(--mono);
+    }
+    header .links {
+      margin-left: auto;
+      display: flex;
+      gap: 16px;
+    }
+    header .links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+    header .links a:hover { color: var(--accent); }
+
+    /* ── Layout ── */
+    .app {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      height: calc(100vh - 57px);
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* ── Input Panel ── */
+    .input-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .checkboxes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s, transform 0.1s;
+      outline: none;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent);
+      color: #0d0f14;
+      width: 100%;
+    }
+
+    /* ── Presets ── */
+    .presets {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preset-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s, background 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .preset-name { font-size: 13px; font-weight: 600; }
+    .preset-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    /* ── Stats Bar ── */
+    .stats-bar {
+      background: var(--surface2);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-value { font-size: 20px; font-weight: 700; font-family: var(--mono); }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .stat-pass .stat-value { color: var(--pass); }
+    .stat-fail .stat-value { color: var(--fail); }
+    .stat-total .stat-value { color: var(--accent); }
+
+    /* ── Main Panel ── */
+    .main {
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .filter-bar .filter-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+    .filter-tab {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+      transition: all 0.15s;
+    }
+    .filter-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .filter-bar .spacer { flex: 1; }
+    .filter-bar select {
+      width: 160px;
+    }
+
+    /* ── Variant Grid ── */
+    .variant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    /* ── Variant Card ── */
+    .variant-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .variant-card:hover { border-color: #484f58; }
+    .variant-card.fail { border-color: var(--fail); }
+    .variant-card.pass { border-color: var(--border); }
+
+    .vc-header {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .vc-header.fail { background: var(--fail-bg); }
+    .vc-header.pass { background: var(--pass-bg); }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-dot.pass { background: var(--pass); }
+    .status-dot.fail { background: var(--fail); }
+
+    .vc-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--tag-bg);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .vc-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .status-badge.pass { background: rgba(63,185,80,0.15); color: var(--pass); }
+    .status-badge.fail { background: rgba(248,81,73,0.15); color: var(--fail); }
+
+    /* ── Preview box ── */
+    .vc-preview {
+      padding: 14px;
+      background: var(--bg);
+    }
+    .preview-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .preview-container {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      position: relative;
+      overflow: hidden;
+      min-height: 36px;
+      max-width: 100%;
+    }
+    .preview-container.overflow-indicator {
+      border-color: var(--fail);
+    }
+    .preview-text {
+      white-space: nowrap;
+      font-family: inherit;
+      display: block;
+      position: relative;
+    }
+    .overflow-arrow {
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--fail);
+      color: #fff;
+      font-size: 9px;
+      padding: 2px 5px;
+      border-radius: 3px 0 0 3px;
+      font-weight: 700;
+    }
+    .width-indicator {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+    .width-indicator .measured { color: var(--accent); }
+    .width-indicator.over .measured { color: var(--fail); }
+
+    /* ── Fail reason ── */
+    .fail-reason {
+      padding: 8px 14px 12px;
+      font-size: 11px;
+      color: var(--fail);
+      font-family: var(--mono);
+      background: var(--fail-bg);
+    }
+
+    /* ── Category chip ── */
+    .category-chip {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cat-length      { background: #1a2a4a; color: #79c0ff; }
+    .cat-script      { background: #2a1a4a; color: #d2a8ff; }
+    .cat-unicode     { background: #1a3a2a; color: #56d364; }
+    .cat-numeric     { background: #3a2a1a; color: #ffa657; }
+    .cat-punctuation { background: #3a1a2a; color: #ff7b72; }
+    .cat-whitespace  { background: #2a3a1a; color: #7ee787; }
+    .cat-mixed       { background: #2a2a1a; color: #e3b341; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state h2 { font-size: 20px; margin-bottom: 8px; color: var(--text); }
+    .empty-state p { font-size: 14px; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .variant-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>pretext-storybook</h1>
+    <span class="badge">@shipitandpray/pretext-storybook</span>
+    <div class="links">
+      <a href="https://github.com/ShipItAndPray/pretext-storybook" target="_blank">GitHub</a>
+      <a href="https://www.npmjs.com/package/@shipitandpray/pretext-storybook" target="_blank">npm</a>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+      <div>
+        <div class="section-title">Component Setup</div>
+        <div class="input-panel">
+          <div>
+            <label>Component Label</label>
+            <input type="text" id="compLabel" value="Primary Button" placeholder="e.g. Nav Item" />
+          </div>
+          <div>
+            <label>Base Text</label>
+            <input type="text" id="baseText" value="Submit" placeholder="e.g. Submit order" />
+          </div>
+          <div class="row-2">
+            <div>
+              <label>Max Width (px)</label>
+              <input type="number" id="maxWidth" value="160" min="10" max="2000" />
+            </div>
+            <div>
+              <label>Max Height (px)</label>
+              <input type="number" id="maxHeight" value="" placeholder="none" min="10" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label>Font Size (px)</label>
+              <input type="number" id="fontSize" value="14" min="6" max="72" />
+            </div>
+            <div>
+              <label>Font Weight</label>
+              <select id="fontWeight">
+                <option value="300">300 Light</option>
+                <option value="400" selected>400 Regular</option>
+                <option value="500">500 Medium</option>
+                <option value="600">600 SemiBold</option>
+                <option value="700">700 Bold</option>
+                <option value="800">800 ExtraBold</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Allow Truncation (overflow hidden)</label>
+            <div class="checkbox-row">
+              <input type="checkbox" id="allowTruncation" checked />
+              <span>Yes — text gets clipped / ellipsis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Variant Options</div>
+        <div class="checkboxes-grid">
+          <label class="checkbox-row"><input type="checkbox" id="optRTL" checked /> RTL scripts</label>
+          <label class="checkbox-row"><input type="checkbox" id="optCJK" checked /> CJK scripts</label>
+          <label class="checkbox-row"><input type="checkbox" id="optEmoji" checked /> Emoji</label>
+          <label class="checkbox-row"><input type="checkbox" id="optZeroWidth" checked /> Zero-width</label>
+          <label class="checkbox-row"><input type="checkbox" id="optNumeric" checked /> Numeric</label>
+          <label class="checkbox-row"><input type="checkbox" id="optMixed" checked /> Mixed</label>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="runBtn">Run Stress Test</button>
+
+      <div>
+        <div class="section-title">Pre-loaded Examples</div>
+        <div class="presets" id="presets"></div>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="main" id="main">
+      <div class="empty-state">
+        <h2>Stress-Test Your UI Text</h2>
+        <p>Configure a component slot on the left, then click <strong>Run Stress Test</strong>.<br />
+           Each text variant is measured against your container constraints.<br />
+           Broken layouts are highlighted in red.</p>
+      </div>
+    </main>
+  </div>
+
+<script type="module">
+// ═══════════════════════════════════════════════════════════
+//  Inlined implementation (no build step needed for demo)
+// ═══════════════════════════════════════════════════════════
+
+// ── Character width table ──────────────────────────────────
+const CHAR_RATIOS = {
+  i:0.28, l:0.28, r:0.38, t:0.35, f:0.35, j:0.28, "1":0.45,
+  W:0.85, M:0.82, m:0.82, w:0.75,
+};
+
+function approxWidth(text, fontSize, fontWeight, letterSpacing = 0) {
+  let width = 0;
+  const bold = fontWeight >= 600 ? 1.08 : 1.0;
+  for (const char of text) {
+    const code = char.codePointAt(0) ?? 0;
+    if ((code>=0x4e00&&code<=0x9fff)||(code>=0x3040&&code<=0x309f)||
+        (code>=0x30a0&&code<=0x30ff)||(code>=0xac00&&code<=0xd7af)) {
+      width += fontSize * 1.0;
+    } else if ((code>=0x1f300&&code<=0x1faff)||(code>=0x2600&&code<=0x26ff)) {
+      width += fontSize * 1.2;
+    } else if ((code>=0x0600&&code<=0x06ff)||(code>=0x0590&&code<=0x05ff)) {
+      width += fontSize * 0.6;
+    } else if (char==="\n"||char==="\r") {
+      width += 0;
+    } else if (char===" ") {
+      width += fontSize * 0.3;
+    } else if (["\u200B","\u200C","\u200D","\uFEFF","\u202E","\u202C"].includes(char)) {
+      width += 0;
+    } else {
+      width += fontSize * (CHAR_RATIOS[char] ?? 0.55);
+    }
+    width += letterSpacing;
+  }
+  return Math.round(width * bold);
+}
+
+function approxHeight(text, fontSize) {
+  const lines = text.split("\n").length;
+  return Math.round(lines * fontSize * 1.4);
+}
+
+// ── Variant generators ──────────────────────────────────────
+function mkVariant(tag, label, text, category) {
+  return { tag, label, text, category };
+}
+
+function generateVariants(base, opts = {}) {
+  const {
+    includeRTL=true, includeCJK=true, includeEmoji=true,
+    includeZeroWidth=true, includeNumeric=true, includeMixed=true,
+    lengthMultiplier=1.0
+  } = opts;
+
+  const variants = [
+    mkVariant("long","Long string (5x)",base.repeat(Math.max(1,Math.ceil(5*lengthMultiplier))),"length"),
+    mkVariant("short","Short (quarter)",base.length>4?base.slice(0,Math.ceil(base.length/4)):"X","length"),
+    mkVariant("single-char","Single char","A","length"),
+    mkVariant("all-caps","ALL CAPS",base.toUpperCase(),"length"),
+    mkVariant("long-word","Single long word (no break)","Pneumonoultramicroscopicsilicovolcanoconiosis".slice(0,Math.max(20,base.length*2)),"length"),
+  ];
+
+  if (includeRTL) {
+    variants.push(mkVariant("rtl-arabic","RTL Arabic","مرحباً بالعالم هذا نص عربي للاختبار والتحقق","script"));
+    variants.push(mkVariant("rtl-hebrew","RTL Hebrew","שלום עולם בדיקת טקסט עברי לפריסה","script"));
+  }
+  if (includeCJK) {
+    variants.push(mkVariant("cjk-chinese","CJK Chinese","你好世界这是一段中文测试文本验证布局","script"));
+    variants.push(mkVariant("cjk-japanese","CJK Japanese","こんにちは世界テキストレイアウトテスト","script"));
+    variants.push(mkVariant("cjk-korean","CJK Korean","안녕하세요 세계 텍스트 레이아웃 테스트","script"));
+  }
+  if (includeEmoji) {
+    variants.push(mkVariant("emoji-only","Emoji only","🚀🔥💯🎉🤔😂🙌🦄🌈✨🎯🔮💎🏆🌟","unicode"));
+    variants.push(mkVariant("emoji-mixed","Emoji + text",base.split(" ").map((w,i)=>w+["🚀","🔥","💯","🎉","🤔","😂","🙌","🦄"][i%8]).join(" "),"unicode"));
+  }
+  if (includeZeroWidth) {
+    variants.push(mkVariant("zero-width","Zero-width chars",base.split("").map((c,i)=>c+["\u200B","\u200C","\u200D"][i%3]).join(""),"unicode"));
+    variants.push(mkVariant("bidi-override","Bidi override (RTL force)","\u202E"+base+"\u202C","unicode"));
+  }
+  variants.push(mkVariant("homoglyphs","Homoglyph Cyrillic",base.split("").map(c=>({a:"а",e:"е",o:"о",p:"р",c:"с",x:"х"})[c]??c).join(""),"unicode"));
+  if (includeNumeric) {
+    variants.push(mkVariant("numbers","Numbers only","1234567890".repeat(Math.ceil(base.length/10)).slice(0,base.length),"numeric"));
+    variants.push(mkVariant("large-number","Large number","1,234,567,890.99","numeric"));
+    variants.push(mkVariant("negative-decimal","Negative decimal","-9,999,999.00","numeric"));
+  }
+  variants.push(mkVariant("punctuation","Punctuation heavy",base.split("").map((c,i)=>i%4===0?"!@#$%^&*"[i%8]:c).join(""),"punctuation"));
+  variants.push(mkVariant("all-punctuation","All symbols","!@#$%^&*(){}[]|;:'\"<>,.?/~`_-+=","punctuation"));
+  variants.push(mkVariant("multiline","Multiline (3 lines)",base+"\n"+base+"\n"+base,"whitespace"));
+  variants.push(mkVariant("trailing-spaces","Trailing whitespace",base+"          ","whitespace"));
+  variants.push(mkVariant("leading-spaces","Leading whitespace","          "+base,"whitespace"));
+  if (includeMixed) {
+    variants.push(mkVariant("mixed-script","Mixed scripts","Hello "+base.slice(0,5)+" 世界 مرحبا","mixed"));
+    variants.push(mkVariant("mixed-emoji-rtl","Emoji + RTL","🚀 "+base.slice(0,8)+" مرحبا 🔥","mixed"));
+  }
+  return variants;
+}
+
+// ── Check one variant ────────────────────────────────────────
+function checkVariant(variant, slot) {
+  const { maxWidth, maxHeight, fontSize=14, fontWeight=400, letterSpacing=0, allowTruncation=true } = slot;
+  const w = approxWidth(variant.text, fontSize, fontWeight, letterSpacing);
+  const h = approxHeight(variant.text, fontSize);
+  const overflows = w > maxWidth;
+  const heightOverflows = maxHeight != null && h > maxHeight;
+  const truncated = overflows && allowTruncation;
+  let passed = true, failReason = null;
+  if (overflows && !allowTruncation) {
+    passed = false;
+    failReason = `Width ${w}px > limit ${maxWidth}px (truncation disallowed)`;
+  } else if (heightOverflows) {
+    passed = false;
+    failReason = `Height ${h}px > limit ${maxHeight}px`;
+  }
+  return { variant, measuredWidth: w, measuredHeight: h, overflows, truncated, passed, failReason };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UI
+// ═══════════════════════════════════════════════════════════
+
+const PRESETS = [
+  { label: "Button",     text: "Submit",                        maxWidth: 140, fontSize: 14, fontWeight: 600, allowTruncation: true,  desc: "Small CTA button" },
+  { label: "Nav Item",   text: "Dashboard",                     maxWidth: 120, fontSize: 13, fontWeight: 500, allowTruncation: false, desc: "Sidebar nav label" },
+  { label: "Card Title", text: "Getting started with pretext",  maxWidth: 280, fontSize: 16, fontWeight: 700, allowTruncation: true,  desc: "Card heading (1-2 lines)" },
+  { label: "Badge",      text: "In Progress",                   maxWidth: 90,  fontSize: 11, fontWeight: 700, allowTruncation: false, desc: "Status badge — strict width" },
+  { label: "Tooltip",    text: "This action cannot be undone",  maxWidth: 220, fontSize: 12, fontWeight: 400, allowTruncation: true,  desc: "Hover tooltip content" },
+  { label: "Table Cell", text: "alice at example dot com",      maxWidth: 180, fontSize: 13, fontWeight: 400, allowTruncation: true,  desc: "Identifier in data table" },
+];
+
+function renderPresets() {
+  const container = document.getElementById("presets");
+  PRESETS.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "preset-btn";
+    btn.innerHTML = `<span>
+      <div class="preset-name">${p.label}</div>
+      <div class="preset-meta">${p.desc}</div>
+    </span>
+    <span class="preset-meta">${p.maxWidth}px</span>`;
+    btn.onclick = () => loadPreset(p);
+    container.appendChild(btn);
+  });
+}
+
+function loadPreset(p) {
+  document.getElementById("compLabel").value = p.label;
+  document.getElementById("baseText").value = p.text;
+  document.getElementById("maxWidth").value = p.maxWidth;
+  document.getElementById("fontSize").value = p.fontSize;
+  document.getElementById("fontWeight").value = p.fontWeight;
+  document.getElementById("allowTruncation").checked = p.allowTruncation;
+  runTest();
+}
+
+function getSlot() {
+  return {
+    name: "label",
+    baseText: document.getElementById("baseText").value || "Hello",
+    maxWidth: parseInt(document.getElementById("maxWidth").value) || 200,
+    maxHeight: parseInt(document.getElementById("maxHeight").value) || undefined,
+    fontSize: parseInt(document.getElementById("fontSize").value) || 14,
+    fontWeight: parseInt(document.getElementById("fontWeight").value) || 400,
+    allowTruncation: document.getElementById("allowTruncation").checked,
+  };
+}
+
+function getOpts() {
+  return {
+    includeRTL:       document.getElementById("optRTL").checked,
+    includeCJK:       document.getElementById("optCJK").checked,
+    includeEmoji:     document.getElementById("optEmoji").checked,
+    includeZeroWidth: document.getElementById("optZeroWidth").checked,
+    includeNumeric:   document.getElementById("optNumeric").checked,
+    includeMixed:     document.getElementById("optMixed").checked,
+  };
+}
+
+// ── Filter state ───────────────────────────────────────────
+let currentFilter = "all"; // "all" | "fail" | "pass"
+let currentCategory = "all";
+let lastResults = [];
+
+function runTest() {
+  const slot = getSlot();
+  const opts = getOpts();
+  const variants = generateVariants(slot.baseText, opts);
+  lastResults = variants.map(v => checkVariant(v, slot));
+  renderMain(slot);
+}
+
+function renderMain(slot) {
+  const main = document.getElementById("main");
+  const label = document.getElementById("compLabel").value || "Component";
+
+  const total = lastResults.length;
+  const fails = lastResults.filter(r => !r.passed);
+  const passes = lastResults.filter(r => r.passed);
+
+  const categories = [...new Set(lastResults.map(r => r.variant.category))];
+
+  let filtered = lastResults;
+  if (currentFilter === "fail") filtered = fails;
+  if (currentFilter === "pass") filtered = passes;
+  if (currentCategory !== "all") filtered = filtered.filter(r => r.variant.category === currentCategory);
+
+  main.innerHTML = "";
+
+  // Stats bar
+  const statsEl = document.createElement("div");
+  statsEl.className = "stats-bar";
+  statsEl.innerHTML = `
+    <div class="stat stat-total"><span class="stat-value">${total}</span><span class="stat-label">Total Variants</span></div>
+    <div class="stat stat-pass"><span class="stat-value">${passes.length}</span><span class="stat-label">Passed</span></div>
+    <div class="stat stat-fail"><span class="stat-value">${fails.length}</span><span class="stat-label">Failed</span></div>
+    <div class="stat" style="margin-left:auto">
+      <span class="stat-value" style="font-size:14px;color:var(--text)">${label}</span>
+      <span class="stat-label">at ${slot.maxWidth}px / ${slot.fontSize}px font</span>
+    </div>`;
+  main.appendChild(statsEl);
+
+  // Filter bar
+  const filterBar = document.createElement("div");
+  filterBar.className = "filter-bar";
+  filterBar.innerHTML = `
+    <div class="filter-tabs">
+      <button class="filter-tab ${currentFilter==='all'?'active':''}" data-filter="all">All (${total})</button>
+      <button class="filter-tab ${currentFilter==='fail'?'active':''}" data-filter="fail">Broken (${fails.length})</button>
+      <button class="filter-tab ${currentFilter==='pass'?'active':''}" data-filter="pass">OK (${passes.length})</button>
+    </div>
+    <div class="spacer"></div>
+    <select id="catFilter" style="width:150px">
+      <option value="all">All categories</option>
+      ${categories.map(c=>`<option value="${c}" ${currentCategory===c?'selected':''}>${c}</option>`).join("")}
+    </select>`;
+  filterBar.querySelectorAll(".filter-tab").forEach(btn => {
+    btn.onclick = () => { currentFilter = btn.dataset.filter; renderMain(slot); };
+  });
+  main.appendChild(filterBar);
+
+  document.getElementById("catFilter").onchange = e => {
+    currentCategory = e.target.value;
+    renderMain(slot);
+  };
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.innerHTML = "<h2>No results</h2><p>Try a different filter.</p>";
+    main.appendChild(empty);
+    return;
+  }
+
+  // Grid
+  const grid = document.createElement("div");
+  grid.className = "variant-grid";
+
+  for (const result of filtered) {
+    const { variant, measuredWidth, overflows, truncated, passed, failReason } = result;
+    const status = passed ? "pass" : "fail";
+    const catClass = `cat-${variant.category}`;
+    const isMultiline = variant.text.includes("\n");
+
+    const card = document.createElement("div");
+    card.className = `variant-card ${status}`;
+    card.innerHTML = `
+      <div class="vc-header ${status}">
+        <div class="status-dot ${status}"></div>
+        <code class="vc-tag">${variant.tag}</code>
+        <span class="vc-label">${variant.label}</span>
+        <span class="category-chip ${catClass}">${variant.category}</span>
+        <span class="status-badge ${status}">${status.toUpperCase()}</span>
+      </div>
+      <div class="vc-preview">
+        <div class="preview-label">Preview at ${slot.maxWidth}px container</div>
+        <div class="preview-container ${overflows && !passed ? 'overflow-indicator' : ''}"
+             style="max-width:${slot.maxWidth}px; font-size:${slot.fontSize}px; font-weight:${slot.fontWeight || 400}">
+          <span class="preview-text" style="white-space:${isMultiline ? 'pre-wrap' : 'nowrap'}; ${truncated ? 'overflow:hidden;text-overflow:ellipsis;display:block' : ''}">${escapeHtml(variant.text)}</span>
+          ${overflows && !passed ? '<div class="overflow-arrow">OVF</div>' : ''}
+        </div>
+        <div class="width-indicator ${overflows ? 'over' : ''}">
+          <span class="measured">${measuredWidth}px measured</span>
+          <span class="limit"> / ${slot.maxWidth}px limit</span>
+          ${overflows ? ` <span style="color:var(--fail)">+${measuredWidth - slot.maxWidth}px over</span>` : ''}
+          ${truncated ? ` <span style="color:var(--warn)">truncated</span>` : ''}
+        </div>
+      </div>
+      ${failReason ? `<div class="fail-reason">${escapeHtml(failReason)}</div>` : ''}`;
+
+    grid.appendChild(card);
+  }
+
+  main.appendChild(grid);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ── Boot ───────────────────────────────────────────────────
+document.getElementById("runBtn").onclick = () => {
+  currentFilter = "all";
+  currentCategory = "all";
+  runTest();
+};
+
+renderPresets();
+loadPreset(PRESETS[0]);
+</script>
+</body>
+</html>
